@@ -1,0 +1,2 @@
+{%- comment -%} 진열 번호 No.01 형식. 사용: {% include work-number.html n=3 %} {%- endcomment -%}
+No.{% if include.n < 10 %}0{% endif %}{{ include.n }}

@@ -5,6 +5,18 @@ baseurl: "/portfolio_display"   # 저장소 이름. coldzero7362.github.io 저�
 
 markdown: kramdown
 
+# 작품 = _works/ 폴더의 .md 파일 하나. 파일마다 /works/<파일이름>/ 상세 페이지가 생긴다
+collections:
+  works:
+    output: true
+    permalink: /works/:name/
+
+defaults:
+  - scope:
+      type: works
+    values:
+      layout: work
+
 exclude:
   - README.md
   - DESIGN.md
