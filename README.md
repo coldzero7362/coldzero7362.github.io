@@ -34,6 +34,10 @@ summary: 목록에 보일 한 줄 요약
 ---
 ```
 
+## 웹에서 편집하기 (Pages CMS)
+
+https://app.pagescms.org 에 GitHub로 로그인하고 이 저장소를 열면 작업 일지, 작품, 프로필 카드를 웹 화면에서 쓰고 고칠 수 있다. 저장하면 바로 커밋되고 GitHub Pages가 다시 배포한다. 편집 칸 설정은 `.pages.yml`.
+
 ## 로컬 미리보기
 
 ```bash
