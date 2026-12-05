@@ -10,6 +10,8 @@ GitHub Pages + Jekyll. `main` 브랜치가 https://coldzero7362.github.io/portfo
 | `_data/profile.yml` | 프로필 카드 (이름, 픽셀 로고 글자, 명령줄, 소개, 링크) |
 | `_works/*.md` | 작품 하나당 파일 하나. 앞부분(제목·연도·기술·저장소/데모·스크린샷), 본문(작업 과정). `/works/<파일이름>/` 상세 페이지가 생긴다 |
 | `assets/img/works/<작품>/` | 작품 스크린샷 |
+| `_posts/YYYY-MM-DD-제목.md` | 작업 일지 글. 머리말 `work: <작품 파일 이름>` 으로 작품과 연결 |
+| `devlog/index.html` | 작업 일지 목록 (전체 / 작품별) |
 | `assets/css/main.css` | 스타일 (테마의 style.css와 겹치지 않게 main.css) |
 | `assets/img/profile.jpg` | 프로필 사진 (없으면 이니셜 표시) |
 | `_includes/wordmark.html` | 픽셀 로고 SVG 생성 (글리프: `_data/glyphs.yml`) |
@@ -18,6 +20,23 @@ GitHub Pages + Jekyll. `main` 브랜치가 https://coldzero7362.github.io/portfo
 ## 작품 추가하기
 
 `_works/portfolio-display.md`를 복사해 새 이름으로 저장하고 내용을 바꾼다. `order`가 진열 순서, `screenshots` 첫 장이 진열장 썸네일이 된다.
+
+## 작업 일지 쓰기
+
+`_posts/2026-12-05-영문-제목.md` 파일을 만들고 맨 위에 머리말을 적는다. `work`에 작품 파일 이름(예: `portfolio-display`)을 적으면 그 작품 상세 페이지의 Devlog 칸과 진열장 카드의 `log N`에 잡힌다.
+
+```yaml
+---
+title: 글 제목
+work: portfolio-display
+tags: [Jekyll]
+summary: 목록에 보일 한 줄 요약
+---
+```
+
+## 웹에서 편집하기 (Pages CMS)
+
+https://app.pagescms.org 에 GitHub로 로그인하고 이 저장소를 열면 작업 일지, 작품, 프로필 카드를 웹 화면에서 쓰고 고칠 수 있다. 저장하면 바로 커밋되고 GitHub Pages가 다시 배포한다. 편집 칸 설정은 `.pages.yml`.
 
 ## 로컬 미리보기
 

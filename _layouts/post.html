@@ -1,0 +1,59 @@
+---
+layout: default
+---
+{%- assign work = site.works | where: "slug", page.work | first -%}
+{%- if work -%}
+  {%- assign siblings = site.posts | where: "work", page.work | sort: "date" -%}
+{%- endif -%}
+
+<article class="section section--top">
+    <div class="container container--narrow">
+        <nav class="crumbs" aria-label="현재 위치">
+            <a href="{{ '/devlog/' | relative_url }}">devlog</a>
+            {%- if work %}
+            <span aria-hidden="true">/</span>
+            <a href="{{ work.url | relative_url }}">{{ work.slug }}</a>
+            {%- endif %}
+        </nav>
+
+        <header class="post-head">
+            <h1 class="post-head__title">{{ page.title }}</h1>
+            <p class="post-head__meta">
+                <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y.%m.%d" }}</time>
+                {%- if work %}
+                {%- for s in siblings %}{% if s.url == page.url %}<span>· {{ work.title }} 기록 {{ forloop.index }}/{{ siblings.size }}</span>{% endif %}{% endfor %}
+                {%- endif %}
+            </p>
+            {%- if page.tags.size > 0 %}
+            <p class="post-head__tags">
+                {%- for tag in page.tags %}<span>[{{ tag }}]</span>{% endfor %}
+            </p>
+            {%- endif %}
+        </header>
+
+        <div class="prose prose--post">
+            {{ content }}
+        </div>
+
+        {%- if work and siblings.size > 1 %}
+        <nav class="post-series" aria-label="같은 작품의 다른 기록">
+            <h2 class="post-series__label">[+] {{ work.title }}의 다른 기록</h2>
+            <ul class="log-list">
+                {%- for s in siblings %}
+                {%- if s.url == page.url %}
+                <li class="log-row log-row--current">
+                    <time class="log-row__date" datetime="{{ s.date | date: '%Y-%m-%d' }}">{{ s.date | date: "%Y.%m.%d" }}</time>
+                    <div class="log-row__body"><span class="log-row__title">{{ s.title }}</span></div>
+                    <span class="log-row__work">← 지금 글</span>
+                </li>
+                {%- else %}
+                {% include post-row.html post=s %}
+                {%- endif %}
+                {%- endfor %}
+            </ul>
+        </nav>
+        {%- endif %}
+
+        <p class="post-back"><a href="{{ '/devlog/' | relative_url }}">← 작업 일지 목록</a></p>
+    </div>
+</article>

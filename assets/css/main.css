@@ -511,6 +511,157 @@ img.exhibit__object {
     gap: 8px;
 }
 
+/* ---------- devlog: 작업 일지 ---------- */
+.section--top { padding-top: 48px; }
+
+.container--narrow { max-width: 768px; }   /* 글 본문은 읽기 좋은 폭 (720 + 좌우 24) */
+
+.section-label a {
+    color: var(--mute);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.section-label a:hover { color: var(--ink); }
+
+.site-nav a[aria-current="page"] { color: var(--ink); }
+
+.page-head { margin-bottom: 48px; }
+
+.page-head__title {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.page-head__lead { color: var(--body); }
+
+/* 목록 한 줄: 날짜 | 제목·요약 | 작품 */
+.log-row {
+    display: grid;
+    grid-template-columns: 112px 1fr auto;
+    gap: 4px 16px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.log-row__date,
+.log-row__work {
+    color: var(--mute);
+    font-size: 14px;
+}
+
+.log-row__work { text-decoration: none; }
+
+a.log-row__work:hover { color: var(--ink); }
+
+.log-row__title {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+a.log-row__title:hover { text-decoration: underline; }
+
+.log-row__summary {
+    margin-top: 2px;
+    color: var(--body);
+    font-size: 14px;
+}
+
+.log-row--current { background: var(--surface-soft); }
+
+/* 이미 작품 안에서 보는 목록이면 작품 이름이 겹치므로 숨김 */
+.log-group .log-row__work,
+.log-list--in-work .log-row__work,
+.post-series .log-row:not(.log-row--current) .log-row__work { display: none; }
+
+.log-group { padding-top: 24px; scroll-margin-top: 72px; }
+
+.log-group__title {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline-strong);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.log-group__title a { text-decoration: none; }
+
+.log-group__title a:hover { text-decoration: underline; }
+
+.log-group__title span {
+    color: var(--mute);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.empty {
+    padding: 16px 0;
+    color: var(--mute);
+}
+
+/* 글 페이지 */
+.post-head {
+    padding: 24px 0;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.post-head__title {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.post-head__meta,
+.post-head__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    color: var(--mute);
+    font-size: 14px;
+    line-height: 2;
+}
+
+/* 글 본문은 .prose(작품 상세와 공용)에 제목 표시만 더함 */
+.prose--post { margin-top: 0; overflow-wrap: anywhere; }
+
+.prose--post * + h2 { margin-top: 48px; }
+
+.prose--post h2 {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.prose--post h2::before { content: "## "; color: var(--ash); }
+.prose--post h3::before { content: "### "; color: var(--ash); }
+
+.prose--post blockquote {
+    padding: 12px 16px;
+    border-left-width: 2px;
+    background: var(--surface-soft);
+}
+
+.prose--post pre { font-size: 14px; line-height: 1.7; }
+
+.post-series { margin-top: 64px; }
+
+.post-series__label {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.post-back {
+    margin-top: 48px;
+    font-size: 14px;
+}
+
+.post-back a { color: var(--mute); text-decoration: none; }
+
+.post-back a:hover { color: var(--ink); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 850px) {
     :root { --section: 64px; }
@@ -525,7 +676,7 @@ img.exhibit__object {
 
     .site-nav { gap: 16px; }
 
-    .site-nav a:not(.btn) { display: none; }
+    .site-nav a:not(.btn):not(.site-nav__keep) { display: none; }
 
     .section--hero { padding-top: 24px; }
 
@@ -565,4 +716,16 @@ img.exhibit__object {
     }
 
     .work-block + .work-block { margin-top: 48px; }
+
+    .section--top { padding-top: 24px; }
+
+    .page-head__title,
+    .post-head__title { font-size: 28px; }
+
+    /* 날짜·작품을 위 한 줄, 제목을 아래로 */
+    .log-row { grid-template-columns: auto 1fr; }
+
+    .log-row__date { grid-row: 1; }
+    .log-row__work { grid-row: 1; justify-self: end; }
+    .log-row__body { grid-column: 1 / -1; }
 }
