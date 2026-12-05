@@ -1,0 +1,109 @@
+---
+layout: default
+---
+{%- assign works = site.works | sort: "order" -%}
+{%- for w in works -%}
+  {%- if w.url == page.url -%}
+    {%- assign idx = forloop.index -%}
+    {%- assign prev_i = forloop.index0 | minus: 1 -%}
+    {%- assign next_i = forloop.index0 | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if prev_i >= 0 %}{% assign prev = works[prev_i] %}{% endif -%}
+{%- assign next = works[next_i] -%}
+
+<article class="section section--detail">
+    <div class="container">
+        <nav class="crumbs" aria-label="현재 위치">
+            <a href="{{ '/' | relative_url }}#works">works</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ page.slug }}</span>
+        </nav>
+
+        <header class="work-head">
+            <p class="work-head__meta">{% include work-number.html n=idx %} · {{ page.year }}</p>
+            <h1 class="work-head__title">{{ page.title }}</h1>
+            <p class="work-head__summary">{{ page.summary }}</p>
+            {%- if page.repo or page.demo %}
+            <p class="work-head__actions">
+                {%- if page.demo %}
+                <a class="btn btn--primary" href="{{ page.demo }}" target="_blank" rel="noopener">데모 보기 ↗</a>
+                {%- endif %}
+                {%- if page.repo %}
+                <a class="btn btn--secondary" href="{{ page.repo }}" target="_blank" rel="noopener">저장소 ↗</a>
+                {%- endif %}
+            </p>
+            {%- endif %}
+        </header>
+
+        <section class="work-block">
+            <header class="section-label"><h2>[+] Spec</h2></header>
+            <dl class="spec">
+                <div class="spec__row">
+                    <dt>[+] 사용 기술</dt>
+                    <dd>{% for tag in page.tags %}<span>[{{ tag }}]</span>{% endfor %}</dd>
+                </div>
+                {%- if page.role %}
+                <div class="spec__row">
+                    <dt>[+] 역할</dt>
+                    <dd>{{ page.role }}</dd>
+                </div>
+                {%- endif %}
+                <div class="spec__row">
+                    <dt>[+] 연도</dt>
+                    <dd>{{ page.year }}</dd>
+                </div>
+                <div class="spec__row">
+                    <dt>[{% if page.repo %}+{% else %}-{% endif %}] 저장소</dt>
+                    <dd>{% if page.repo %}<a href="{{ page.repo }}" target="_blank" rel="noopener">{{ page.repo | remove: "https://" }}</a>{% else %}<span class="spec__none">비공개</span>{% endif %}</dd>
+                </div>
+                <div class="spec__row">
+                    <dt>[{% if page.demo %}+{% else %}-{% endif %}] 데모</dt>
+                    <dd>{% if page.demo %}<a href="{{ page.demo }}" target="_blank" rel="noopener">{{ page.demo | remove: "https://" }}</a>{% else %}<span class="spec__none">없음</span>{% endif %}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="work-block">
+            <header class="section-label">
+                <h2>[+] Screenshots</h2>
+                <span>{{ page.screenshots.size | default: 0 }} shots</span>
+            </header>
+            {%- if page.screenshots and page.screenshots.size > 0 %}
+            <div class="shots">
+                {%- for shot in page.screenshots %}
+                <figure class="shot">
+                    <a href="{{ shot.src | relative_url }}" target="_blank" rel="noopener">
+                        <img src="{{ shot.src | relative_url }}" alt="{{ shot.caption | default: page.title }}" loading="lazy">
+                    </a>
+                    {%- if shot.caption %}
+                    <figcaption>Fig {{ forloop.index }}. {{ shot.caption }}</figcaption>
+                    {%- endif %}
+                </figure>
+                {%- endfor %}
+            </div>
+            {%- else %}
+            <p class="shot shot--empty">[-] 스크린샷 준비 중</p>
+            {%- endif %}
+        </section>
+
+        {%- assign body = content | strip -%}
+        {%- if body != "" %}
+        <section class="work-block">
+            <header class="section-label"><h2>[+] Process</h2></header>
+            <div class="prose">
+                {{ content }}
+            </div>
+        </section>
+        {%- endif %}
+
+        <nav class="pager" aria-label="다른 작품">
+            {%- if prev %}
+            <a class="pager__link" href="{{ prev.url | relative_url }}"><span>← 이전</span>{{ prev.title }}</a>
+            {%- else %}<span></span>{%- endif %}
+            {%- if next %}
+            <a class="pager__link pager__link--next" href="{{ next.url | relative_url }}"><span>다음 →</span>{{ next.title }}</a>
+            {%- endif %}
+        </nav>
+    </div>
+</article>

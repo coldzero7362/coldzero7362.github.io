@@ -2,7 +2,7 @@
 layout: default
 ---
 {%- assign profile = site.data.profile -%}
-{%- assign works = site.data.works -%}
+{%- assign works = site.works | sort: "order" -%}
 {%- assign avatar = site.static_files | where: "path", profile.image | first -%}
 
 <!-- 프로필: 페이지에 하나뿐인 다크 터미널 카드 -->
@@ -52,16 +52,24 @@ layout: default
 
         <ul class="cabinet">
             {%- for work in works %}
+            {%- assign cover = work.screenshots | first %}
             <li class="exhibit">
-                <div class="exhibit__object" aria-hidden="true">{{ work.title | slice: 0 }}</div>
-                <p class="exhibit__meta">No.{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }} · {{ work.year }}</p>
-                <h3 class="exhibit__title">{{ work.title }}</h3>
-                <p class="exhibit__summary">{{ work.summary }}</p>
-                <p class="exhibit__tags">
-                    {%- for tag in work.tags %}
-                    <span>[{{ tag }}]</span>
-                    {%- endfor %}
-                </p>
+                <a class="exhibit__link" href="{{ work.url | relative_url }}">
+                    {%- if cover %}
+                    <img class="exhibit__object" src="{{ cover.src | relative_url }}" alt="" loading="lazy">
+                    {%- else %}
+                    <div class="exhibit__object" aria-hidden="true">{{ work.title | slice: 0 }}</div>
+                    {%- endif %}
+                    <p class="exhibit__meta">{% include work-number.html n=forloop.index %} · {{ work.year }}</p>
+                    <h3 class="exhibit__title">{{ work.title }}</h3>
+                    <p class="exhibit__summary">{{ work.summary }}</p>
+                    <p class="exhibit__tags">
+                        {%- for tag in work.tags %}
+                        <span>[{{ tag }}]</span>
+                        {%- endfor %}
+                    </p>
+                    <span class="exhibit__more">자세히 보기 →</span>
+                </a>
             </li>
             {%- endfor %}
         </ul>
