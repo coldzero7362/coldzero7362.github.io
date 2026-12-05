@@ -97,6 +97,23 @@ layout: default
         </section>
         {%- endif %}
 
+        {%- assign logs = site.posts | where: "work", page.slug %}
+        <section class="work-block">
+            <header class="section-label">
+                <h2>[+] Devlog</h2>
+                <span>{{ logs.size }} posts</span>
+            </header>
+            {%- if logs.size > 0 %}
+            <ul class="log-list log-list--in-work">
+                {%- for post in logs %}
+                {% include post-row.html post=post %}
+                {%- endfor %}
+            </ul>
+            {%- else %}
+            <p class="empty">[-] 아직 기록이 없습니다.</p>
+            {%- endif %}
+        </section>
+
         <nav class="pager" aria-label="다른 작품">
             {%- if prev %}
             <a class="pager__link" href="{{ prev.url | relative_url }}"><span>← 이전</span>{{ prev.title }}</a>

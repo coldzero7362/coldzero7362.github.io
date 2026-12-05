@@ -60,7 +60,8 @@ layout: default
                     {%- else %}
                     <div class="exhibit__object" aria-hidden="true">{{ work.title | slice: 0 }}</div>
                     {%- endif %}
-                    <p class="exhibit__meta">{% include work-number.html n=forloop.index %} · {{ work.year }}</p>
+                    {%- assign logs = site.posts | where: "work", work.slug %}
+                    <p class="exhibit__meta">{% include work-number.html n=forloop.index %} · {{ work.year }}{% if logs.size > 0 %} · log {{ logs.size }}{% endif %}</p>
                     <h3 class="exhibit__title">{{ work.title }}</h3>
                     <p class="exhibit__summary">{{ work.summary }}</p>
                     <p class="exhibit__tags">
@@ -73,5 +74,25 @@ layout: default
             </li>
             {%- endfor %}
         </ul>
+    </div>
+</section>
+
+<!-- 최근 작업 일지 -->
+<section id="devlog" class="section">
+    <div class="container">
+        <header class="section-label">
+            <h2>[+] Devlog</h2>
+            <a href="{{ '/devlog/' | relative_url }}">전체 {{ site.posts.size }}편 →</a>
+        </header>
+
+        {%- if site.posts.size > 0 %}
+        <ul class="log-list">
+            {%- for post in site.posts limit: 5 %}
+            {% include post-row.html post=post %}
+            {%- endfor %}
+        </ul>
+        {%- else %}
+        <p class="empty">[-] 아직 기록이 없습니다.</p>
+        {%- endif %}
     </div>
 </section>
