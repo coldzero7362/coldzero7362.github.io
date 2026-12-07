@@ -1,6 +1,7 @@
 ---
 # 작품 하나 = 파일 하나. 파일 이름이 주소가 됩니다 → /projects/portfolio-display/
 title: 포트폴리오 전시대
+published: false              # 진열장에서 뺌. true 로 바꾸거나 이 줄을 지우면 다시 전시
 summary: 지금 보고 계신 이 사이트. Jekyll과 GitHub Pages로 운영합니다.
 order: 1                      # 진열장 순서 (작을수록 앞)
 year: 2026
