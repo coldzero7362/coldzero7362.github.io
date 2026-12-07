@@ -22,7 +22,8 @@
     <meta property="og:description" content="{{ desc | escape }}">
     <meta property="og:url" content="{{ page.url | absolute_url }}">
     {%- if cover %}
-    <meta property="og:image" content="{{ cover.src | absolute_url }}">
+    {%- capture cover_src %}{% include img-src.html src=cover.src absolute=true %}{% endcapture %}
+    <meta property="og:image" content="{{ cover_src | strip }}">
     <meta name="twitter:card" content="summary_large_image">
     {%- else %}
     <meta name="twitter:card" content="summary">

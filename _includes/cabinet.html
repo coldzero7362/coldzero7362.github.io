@@ -23,7 +23,8 @@
             {%- if cover %}
             <span class="imgcat">
                 <span class="imgcat__cmd">$ imgcat {{ work.slug }}/{{ cover.src | split: "/" | last }}</span>
-                <img src="{{ cover.src | relative_url }}" alt="{{ cover.caption | default: work.title }}" loading="lazy">
+                {%- capture cover_src %}{% include img-src.html src=cover.src %}{% endcapture %}
+                <img src="{{ cover_src | strip }}" alt="{{ cover.caption | default: work.title }}" loading="lazy">
             </span>
             {%- endif %}
         </a>

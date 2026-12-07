@@ -86,8 +86,9 @@ content:
         list: true
         fields:
           - name: src
-            label: 이미지
-            type: image
+            label: 이미지 경로
+            type: string
+            description: R2 버킷에 올린 경로 (예 lunch-roulette/home.png). 저장소 안 파일이면 /assets/img/... 로 시작
           - name: caption
             label: 설명
             type: string

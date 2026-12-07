@@ -6,6 +6,11 @@ baseurl: ""   # coldzero7362.github.io 저장소(계정 대표 사이트)라 루
 
 markdown: kramdown
 
+# 이미지 저장소(Cloudflare R2) 공개 주소. 예: https://pub-xxxxxxxx.r2.dev 또는 https://img.내도메인
+# 작품 screenshots 의 src 를 "lunch-roulette/home.png" 처럼 짧게 쓰면 이 주소 뒤에 붙는다.
+# /assets/img/... 로 시작하면 이 사이트 안의 파일, https:// 로 시작하면 적은 주소 그대로 쓴다.
+image_host: ""
+
 # GitHub Pages 기본 지원 플러그인. RSS(/feed.xml)와 사이트맵(/sitemap.xml)을 만든다
 plugins:
   - jekyll-feed
