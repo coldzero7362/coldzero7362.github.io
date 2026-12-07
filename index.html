@@ -3,73 +3,51 @@ layout: default
 ---
 {%- assign profile = site.data.profile -%}
 {%- assign works = site.projects | sort: "order" -%}
-{%- assign avatar = site.static_files | where: "path", profile.image | first -%}
 
-<!-- 프로필: 페이지에 하나뿐인 다크 터미널 카드 -->
-<section id="profile" class="section section--hero">
-    <div class="container">
-        <div class="tui">
-            <div class="tui__head">
-                {%- if avatar %}
-                <img class="tui__avatar" src="{{ profile.image | relative_url }}" alt="{{ profile.name }} 프로필 사진">
-                {%- else %}
-                <div class="tui__avatar tui__avatar--empty" aria-hidden="true">{{ profile.initial }}</div>
-                {%- endif %}
-                {% include wordmark.html text=profile.wordmark class="tui__wordmark" %}
-            </div>
+<!-- 프로필: whoami + cat ~/.profile -->
+<section id="profile" class="block hero" aria-label="프로필">
+    <p class="dim">Last login: {{ site.time | date: "%a %b %e" }} on ttys001</p>
+    <p class="cmd"><span class="ps">$</span> whoami</p>
+    <h1 class="hero__title">{{ profile.name }}<span class="cursor" aria-hidden="true">▌</span></h1>
+    <p class="hero__bio">{{ profile.bio }}</p>
 
-            <dl class="tui__prompt">
-                {%- for line in profile.prompt %}
-                <div class="tui__line">
-                    <dt><span class="tui__pipe">│</span><span class="tui__cmd">{{ line.cmd }}</span></dt>
-                    <dd class="tui__token">[{{ line.value }}]</dd>
-                </div>
-                {%- endfor %}
-            </dl>
+    <p class="cmd"><span class="ps">$</span> cat ~/.profile</p>
+    <dl class="kv">
+        {%- for line in profile.prompt %}
+        <dt>{{ line.key | default: line.cmd }}</dt>
+        <dd>{% if line.cmd == "status" %}<span class="ps">●</span> {% endif %}{{ line.value }}</dd>
+        {%- endfor %}
+    </dl>
 
-            <div class="tui__output">
-                <h1 class="tui__name">{{ profile.name }}</h1>
-                <p>{{ profile.bio }}</p>
-            </div>
-
-            <ul class="tui__hints">
-                {%- for link in profile.links %}
-                <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label | downcase }} ↗</a></li>
-                {%- endfor %}
-                <li><a href="#projects">works ↓</a></li>
-            </ul>
-        </div>
-    </div>
+    <ul class="hero__links">
+        {%- for link in profile.links %}
+        <li><a href="{{ link.url }}" target="_blank" rel="noopener"><span class="dim">open</span> {{ link.label | downcase }} ↗</a></li>
+        {%- endfor %}
+        <li><a href="#projects"><span class="dim">cd</span> projects ↓</a></li>
+    </ul>
 </section>
 
-<!-- 진열장 -->
-<section id="projects" class="section">
-    <div class="container">
-        <header class="section-label">
-            <h2>[+] Works</h2>
-            <span>{{ works.size }} pieces</span>
-        </header>
-
-        {% include cabinet.html works=works %}
-    </div>
+<!-- 진열장: ls -l projects/ -->
+<section id="projects" class="block" aria-labelledby="projects-h">
+    <p class="cmd"><span class="ps">$</span> ls -l projects/</p>
+    <h2 id="projects-h" class="block__meta">total {{ works.size }}</h2>
+    {% include cabinet.html works=works %}
 </section>
 
-<!-- 최근 작업 일지 -->
-<section id="blog" class="section">
-    <div class="container">
-        <header class="section-label">
-            <h2>[+] Devlog</h2>
-            <a href="{{ '/blog/' | relative_url }}">전체 {{ site.posts.size }}편 →</a>
-        </header>
-
-        {%- if site.posts.size > 0 %}
-        <ul class="log-list">
-            {%- for post in site.posts limit: 5 %}
-            {% include post-row.html post=post %}
-            {%- endfor %}
-        </ul>
-        {%- else %}
-        <p class="empty">[-] 아직 기록이 없습니다.</p>
-        {%- endif %}
-    </div>
+<!-- 최근 작업 일지: git log -->
+<section id="blog" class="block" aria-labelledby="blog-h">
+    <p class="cmd"><span class="ps">$</span> git log --oneline -n 5 blog/</p>
+    <h2 id="blog-h" class="visually-hidden">최근 작업 일지</h2>
+    {%- if site.posts.size > 0 %}
+    <ul class="log">
+        {%- for post in site.posts limit: 5 %}
+        {% include post-row.html post=post %}
+        {%- endfor %}
+    </ul>
+    <a class="more" href="{{ '/blog/' | relative_url }}">-- 전체 {{ site.posts.size }}편 보기 --</a>
+    {%- else %}
+    <p class="empty">fatal: 아직 기록이 없습니다.</p>
+    {%- endif %}
 </section>
+
+<p class="cmd"><span class="ps">$</span> <span class="cursor" aria-hidden="true">█</span></p>

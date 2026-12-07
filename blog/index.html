@@ -10,52 +10,40 @@ summary: 작품을 만들며 남긴 작업 과정 기록
   {%- if logs.size > 0 %}{% assign grouped = grouped | plus: 1 %}{% endif -%}
 {%- endfor -%}
 
-<section class="section section--top">
-    <div class="container">
-        <header class="page-head">
-            <h1 class="page-head__title">작업 일지</h1>
-            <p class="page-head__lead">작품을 만들면서 고민하고, 고치고, 배운 과정을 기록합니다.</p>
-        </header>
+<header class="block">
+    <p class="cmd"><span class="ps">$</span> cd blog/</p>
+    <h1 class="page-title">작업 일지</h1>
+    <p class="page-lead">작품을 만들면서 고민하고, 고치고, 배운 과정을 기록합니다.</p>
+</header>
 
-        <header class="section-label">
-            <h2>[+] 전체 기록</h2>
-            <span>{{ site.posts.size }} posts</span>
-        </header>
-
-        {%- if site.posts.size > 0 %}
-        <ul class="log-list">
-            {%- for post in site.posts %}
-            {% include post-row.html post=post %}
-            {%- endfor %}
-        </ul>
-        {%- else %}
-        <p class="empty">[-] 아직 기록이 없습니다.</p>
-        {%- endif %}
-    </div>
-</section>
-
-<!-- 작품별로 묶어 보기. 작품 상세 페이지의 Devlog 칸에서 #work-<작품 파일 이름> 으로 링크. 작품에 연결된 글이 없으면 칸째 숨김 -->
-{%- if grouped > 0 %}
-<section class="section">
-    <div class="container">
-        <header class="section-label">
-            <h2>[+] 작품별 기록</h2>
-            <span>by work</span>
-        </header>
-
-        {%- for work in works %}
-        {%- assign logs = site.posts | where: "work", work.slug %}
-        {%- if logs.size > 0 %}
-        <section class="log-group" id="work-{{ work.slug }}">
-            <h3 class="log-group__title"><a href="{{ work.url | relative_url }}">{{ work.title }}</a> <span>{{ logs.size }}</span></h3>
-            <ul class="log-list">
-                {%- for post in logs %}
-                {% include post-row.html post=post %}
-                {%- endfor %}
-            </ul>
-        </section>
-        {%- endif %}
+<section class="block" aria-labelledby="all-h">
+    <p class="cmd"><span class="ps">$</span> git log --oneline</p>
+    <h2 id="all-h" class="block__meta">{{ site.posts.size }} posts</h2>
+    {%- if site.posts.size > 0 %}
+    <ul class="log">
+        {%- for post in site.posts %}
+        {% include post-row.html post=post summary=true %}
         {%- endfor %}
-    </div>
+    </ul>
+    {%- else %}
+    <p class="empty">fatal: 아직 기록이 없습니다.</p>
+    {%- endif %}
 </section>
+
+<!-- 작품별로 묶어 보기. 작품 상세 페이지의 Devlog 칸에서 #work-<작품 파일 이름> 으로 링크. 작품에 연결된 글이 없으면 통째로 숨김 -->
+{%- if grouped > 0 %}
+{%- for work in works %}
+{%- assign logs = site.posts | where: "work", work.slug %}
+{%- if logs.size > 0 %}
+<section class="block" id="work-{{ work.slug }}" aria-labelledby="work-{{ work.slug }}-h">
+    <p class="cmd"><span class="ps">$</span> git log --oneline -- projects/{{ work.slug }}/</p>
+    <h2 id="work-{{ work.slug }}-h" class="block__meta"><a href="{{ work.url | relative_url }}">{{ work.title }}</a> · {{ logs.size }} posts</h2>
+    <ul class="log">
+        {%- for post in logs %}
+        {% include post-row.html post=post %}
+        {%- endfor %}
+    </ul>
+</section>
+{%- endif %}
+{%- endfor %}
 {%- endif %}

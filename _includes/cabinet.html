@@ -1,27 +1,32 @@
 {%- comment -%}
-  작품 진열장 카드 목록.  사용: {% include cabinet.html works=works %}
+  작품 목록 = ls -l projects/ 출력.  사용: {% include cabinet.html works=works %}
+  작품에 스크린샷이 있으면 첫 장을 imgcat 출력처럼 오른쪽에 붙인다.
 {%- endcomment -%}
-        <ul class="cabinet">
-            {%- for work in include.works %}
-            {%- assign cover = work.screenshots | first %}
-            <li class="exhibit">
-                <a class="exhibit__link" href="{{ work.url | relative_url }}">
-                    {%- if cover %}
-                    <img class="exhibit__object" src="{{ cover.src | relative_url }}" alt="" loading="lazy">
-                    {%- else %}
-                    <div class="exhibit__object" aria-hidden="true">{{ work.title | slice: 0 }}</div>
-                    {%- endif %}
-                    {%- assign logs = site.posts | where: "work", work.slug %}
-                    <p class="exhibit__meta">{% include work-number.html n=forloop.index %} · {{ work.year }}{% if logs.size > 0 %} · log {{ logs.size }}{% endif %}</p>
-                    <h3 class="exhibit__title">{{ work.title }}</h3>
-                    <p class="exhibit__summary">{{ work.summary }}</p>
-                    <p class="exhibit__tags">
-                        {%- for tag in work.tags %}
-                        <span>[{{ tag }}]</span>
-                        {%- endfor %}
-                    </p>
-                    <span class="exhibit__more">자세히 보기 →</span>
-                </a>
-            </li>
-            {%- endfor %}
-        </ul>
+<ul class="ls">
+    {%- for work in include.works %}
+    {%- assign cover = work.screenshots | first %}
+    {%- assign logs = site.posts | where: "work", work.slug %}
+    {%- capture no %}{% include work-number.html n=forloop.index %}{% endcapture %}
+    <li class="ls__row">
+        <a class="ls__link" href="{{ work.url | relative_url }}">
+            <span class="ls__head">
+                <span class="ls__perm">drwxr-xr-x  {{ no | strip }}  {{ work.year }}{% if logs.size > 0 %}  log {{ logs.size }}{% endif %}</span>
+                <span class="ls__name">{{ work.slug }}/</span>
+                <span class="ls__title">{{ work.title }}</span>
+            </span>
+            <span class="ls__body">
+                <span>{{ work.summary }}</span>
+                {%- if work.tags.size > 0 %}
+                <span class="ls__tags">--tags {{ work.tags | join: "," | downcase | replace: " ", "-" }}</span>
+                {%- endif %}
+            </span>
+            {%- if cover %}
+            <span class="imgcat">
+                <span class="imgcat__cmd">$ imgcat {{ work.slug }}/{{ cover.src | split: "/" | last }}</span>
+                <img src="{{ cover.src | relative_url }}" alt="{{ cover.caption | default: work.title }}" loading="lazy">
+            </span>
+            {%- endif %}
+        </a>
+    </li>
+    {%- endfor %}
+</ul>

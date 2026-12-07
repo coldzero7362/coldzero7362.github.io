@@ -6,54 +6,48 @@ layout: default
   {%- assign siblings = site.posts | where: "work", page.work | sort: "date" -%}
 {%- endif -%}
 
-<article class="section section--top">
-    <div class="container container--narrow">
-        <nav class="crumbs" aria-label="현재 위치">
-            <a href="{{ '/blog/' | relative_url }}">devlog</a>
+<article class="block">
+    <nav class="crumbs" aria-label="현재 위치">
+        <a href="{{ '/' | relative_url }}">~</a>/<a href="{{ '/blog/' | relative_url }}">blog</a>/{{ page.slug }}.md
+    </nav>
+    <p class="cmd"><span class="ps">$</span> cat {{ page.slug }}.md</p>
+
+    <header class="block">
+        <h1 class="page-title">{{ page.title }}</h1>
+        <p class="dim">
+            <time class="opt" datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y-%m-%d" }}</time>
             {%- if work %}
-            <span aria-hidden="true">/</span>
-            <a href="{{ work.url | relative_url }}">{{ work.slug }}</a>
+            {%- for s in siblings %}{% if s.url == page.url %} · <a href="{{ work.url | relative_url }}">{{ work.slug }}</a> 기록 {{ forloop.index }}/{{ siblings.size }}{% endif %}{% endfor %}
             {%- endif %}
-        </nav>
-
-        <header class="post-head">
-            <h1 class="post-head__title">{{ page.title }}</h1>
-            <p class="post-head__meta">
-                <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y.%m.%d" }}</time>
-                {%- if work %}
-                {%- for s in siblings %}{% if s.url == page.url %}<span>· {{ work.title }} 기록 {{ forloop.index }}/{{ siblings.size }}</span>{% endif %}{% endfor %}
-                {%- endif %}
-            </p>
-            {%- if page.tags.size > 0 %}
-            <p class="post-head__tags">
-                {%- for tag in page.tags %}<span>[{{ tag }}]</span>{% endfor %}
-            </p>
-            {%- endif %}
-        </header>
-
-        <div class="prose prose--post">
-            {{ content }}
-        </div>
-
-        {%- if work and siblings.size > 1 %}
-        <nav class="post-series" aria-label="같은 작품의 다른 기록">
-            <h2 class="post-series__label">[+] {{ work.title }}의 다른 기록</h2>
-            <ul class="log-list">
-                {%- for s in siblings %}
-                {%- if s.url == page.url %}
-                <li class="log-row log-row--current">
-                    <time class="log-row__date" datetime="{{ s.date | date: '%Y-%m-%d' }}">{{ s.date | date: "%Y.%m.%d" }}</time>
-                    <div class="log-row__body"><span class="log-row__title">{{ s.title }}</span></div>
-                    <span class="log-row__work">← 지금 글</span>
-                </li>
-                {%- else %}
-                {% include post-row.html post=s %}
-                {%- endif %}
-                {%- endfor %}
-            </ul>
-        </nav>
+        </p>
+        {%- if page.tags.size > 0 %}
+        <p class="tags">--tags {{ page.tags | join: "," | downcase | replace: " ", "-" }}</p>
         {%- endif %}
+    </header>
 
-        <p class="post-back"><a href="{{ '/blog/' | relative_url }}">← 작업 일지 목록</a></p>
+    <div class="prose">
+        {{ content }}
     </div>
 </article>
+
+{%- if work and siblings.size > 1 %}
+<nav class="block" aria-labelledby="series-h">
+    <p class="cmd"><span class="ps">$</span> git log --oneline -- projects/{{ work.slug }}/</p>
+    <h2 id="series-h" class="block__meta">{{ work.title }}의 다른 기록</h2>
+    <ul class="log">
+        {%- for s in siblings %}
+        {%- if s.url == page.url %}
+        <li class="log__row log__row--current">
+            <time class="log__date" datetime="{{ s.date | date: '%Y-%m-%d' }}">{{ s.date | date: "%Y-%m-%d" }}</time>
+            <span class="log__title">{{ s.title }}</span>
+            <span class="log__work">← 지금 글</span>
+        </li>
+        {%- else %}
+        {% include post-row.html post=s %}
+        {%- endif %}
+        {%- endfor %}
+    </ul>
+</nav>
+{%- endif %}
+
+<p class="cmd"><span class="ps">$</span> <a href="{{ '/blog/' | relative_url }}">cd ..</a> <span class="dim"># 작업 일지 목록</span></p>

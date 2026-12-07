@@ -1,17 +1,16 @@
 {%- comment -%}
-  작업 일지 목록 한 줄.  사용: {% include post-row.html post=post %}
+  작업 일지 한 줄 = git log 한 줄.  사용: {% include post-row.html post=post summary=true %}
+  summary=true 면 요약을 아래 줄에 흐리게 붙인다.
 {%- endcomment -%}
 {%- assign p = include.post -%}
 {%- assign w = site.projects | where: "slug", p.work | first -%}
-<li class="log-row">
-    <time class="log-row__date" datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%Y.%m.%d" }}</time>
-    <div class="log-row__body">
-        <a class="log-row__title" href="{{ p.url | relative_url }}">{{ p.title }}</a>
-        {%- if p.summary %}
-        <p class="log-row__summary">{{ p.summary }}</p>
-        {%- endif %}
-    </div>
+<li class="log__row">
+    <time class="log__date" datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%Y-%m-%d" }}</time>
+    <a class="log__title" href="{{ p.url | relative_url }}">{{ p.title }}</a>
     {%- if w %}
-    <a class="log-row__work" href="{{ w.url | relative_url }}">[{{ w.title }}]</a>
+    <a class="log__work" href="{{ w.url | relative_url }}">({{ w.slug }})</a>
+    {%- endif %}
+    {%- if include.summary and p.summary %}
+    <span class="log__summary">{{ p.summary }}</span>
     {%- endif %}
 </li>

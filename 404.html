@@ -5,16 +5,25 @@ summary: 찾는 페이지가 없습니다.
 permalink: /404.html
 sitemap: false
 ---
-<section class="section section--top">
-    <div class="container container--narrow">
-        <header class="page-head">
-            <h1 class="page-head__title">404</h1>
-            <p class="page-head__lead">[-] 찾는 페이지가 없습니다. 주소가 바뀌었거나 진열장에서 내린 작품일 수 있습니다.</p>
-        </header>
-        <ul class="log-list">
-            <li class="log-row"><div class="log-row__body"><a class="log-row__title" href="{{ '/' | relative_url }}">홈으로</a></div></li>
-            <li class="log-row"><div class="log-row__body"><a class="log-row__title" href="{{ '/projects/' | relative_url }}">작품 목록</a></div></li>
-            <li class="log-row"><div class="log-row__body"><a class="log-row__title" href="{{ '/blog/' | relative_url }}">작업 일지</a></div></li>
-        </ul>
-    </div>
+<section class="block">
+    <p class="cmd"><span class="ps">$</span> cd <span id="missing-path">this-page</span></p>
+    <h1 class="page-title">404</h1>
+    <p>bash: cd: 그런 페이지가 없습니다. 주소가 바뀌었거나 진열장에서 내린 작품일 수 있습니다.</p>
 </section>
+
+<section class="block" aria-labelledby="try-h">
+    <p class="cmd"><span class="ps">$</span> ls ~</p>
+    <h2 id="try-h" class="visually-hidden">갈 수 있는 곳</h2>
+    <ul class="log">
+        <li><a class="dir" href="{{ '/' | relative_url }}">home/</a></li>
+        <li><a class="dir" href="{{ '/projects/' | relative_url }}">projects/</a></li>
+        <li><a class="dir" href="{{ '/blog/' | relative_url }}">blog/</a></li>
+    </ul>
+</section>
+
+<p class="cmd"><span class="ps">$</span> <span class="cursor" aria-hidden="true">█</span></p>
+
+<script>
+    // 방문한 주소를 명령줄에 보여 준다. 스크립트가 꺼져 있으면 this-page 로 남는다
+    document.getElementById("missing-path").textContent = location.pathname;
+</script>

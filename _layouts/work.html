@@ -11,114 +11,97 @@ layout: default
 {%- endfor -%}
 {%- if prev_i >= 0 %}{% assign prev = works[prev_i] %}{% endif -%}
 {%- assign next = works[next_i] -%}
+{%- capture no %}{% include work-number.html n=idx %}{% endcapture -%}
 
-<article class="section section--detail">
-    <div class="container">
-        <nav class="crumbs" aria-label="현재 위치">
-            <a href="{{ '/projects/' | relative_url }}">works</a>
-            <span aria-hidden="true">/</span>
-            <span>{{ page.slug }}</span>
-        </nav>
-
-        <header class="work-head">
-            <p class="work-head__meta">{% include work-number.html n=idx %} · {{ page.year }}</p>
-            <h1 class="work-head__title">{{ page.title }}</h1>
-            <p class="work-head__summary">{{ page.summary }}</p>
-            {%- if page.repo or page.demo %}
-            <p class="work-head__actions">
-                {%- if page.demo %}
-                <a class="btn btn--primary" href="{{ page.demo }}" target="_blank" rel="noopener">데모 보기 ↗</a>
-                {%- endif %}
-                {%- if page.repo %}
-                <a class="btn btn--secondary" href="{{ page.repo }}" target="_blank" rel="noopener">저장소 ↗</a>
-                {%- endif %}
-            </p>
-            {%- endif %}
-        </header>
-
-        <section class="work-block">
-            <header class="section-label"><h2>[+] Spec</h2></header>
-            <dl class="spec">
-                <div class="spec__row">
-                    <dt>[+] 사용 기술</dt>
-                    <dd>{% for tag in page.tags %}<span>[{{ tag }}]</span>{% endfor %}</dd>
-                </div>
-                {%- if page.role %}
-                <div class="spec__row">
-                    <dt>[+] 역할</dt>
-                    <dd>{{ page.role }}</dd>
-                </div>
-                {%- endif %}
-                <div class="spec__row">
-                    <dt>[+] 연도</dt>
-                    <dd>{{ page.year }}</dd>
-                </div>
-                <div class="spec__row">
-                    <dt>[{% if page.repo %}+{% else %}-{% endif %}] 저장소</dt>
-                    <dd>{% if page.repo %}<a href="{{ page.repo }}" target="_blank" rel="noopener">{{ page.repo | remove: "https://" }}</a>{% else %}<span class="spec__none">비공개</span>{% endif %}</dd>
-                </div>
-                <div class="spec__row">
-                    <dt>[{% if page.demo %}+{% else %}-{% endif %}] 데모</dt>
-                    <dd>{% if page.demo %}<a href="{{ page.demo }}" target="_blank" rel="noopener">{{ page.demo | remove: "https://" }}</a>{% else %}<span class="spec__none">없음</span>{% endif %}</dd>
-                </div>
-            </dl>
-        </section>
-
-        {%- if page.screenshots and page.screenshots.size > 0 %}
-        <section class="work-block">
-            <header class="section-label">
-                <h2>[+] Screenshots</h2>
-                <span>{{ page.screenshots.size }} shots</span>
-            </header>
-            <div class="shots">
-                {%- for shot in page.screenshots %}
-                <figure class="shot">
-                    <a href="{{ shot.src | relative_url }}" target="_blank" rel="noopener">
-                        <img src="{{ shot.src | relative_url }}" alt="{{ shot.caption | default: page.title }}" loading="lazy">
-                    </a>
-                    {%- if shot.caption %}
-                    <figcaption>Fig {{ forloop.index }}. {{ shot.caption }}</figcaption>
-                    {%- endif %}
-                </figure>
-                {%- endfor %}
-            </div>
-        </section>
+<header class="block">
+    <nav class="crumbs" aria-label="현재 위치">
+        <a href="{{ '/' | relative_url }}">~</a>/<a href="{{ '/projects/' | relative_url }}">projects</a>/{{ page.slug }}/
+    </nav>
+    <p class="cmd"><span class="ps">$</span> cat {{ page.slug }}/README.md</p>
+    <p class="dim">{{ no | strip }} · {{ page.year }}</p>
+    <h1 class="page-title">{{ page.title }}</h1>
+    <p class="page-lead">{{ page.summary }}</p>
+    {%- if page.repo or page.demo %}
+    <p class="actions">
+        {%- if page.demo %}
+        <a class="btn btn--primary" href="{{ page.demo }}" target="_blank" rel="noopener">[ 데모 열기 ↗ ]</a>
         {%- endif %}
-
-        {%- assign body = content | strip -%}
-        {%- if body != "" %}
-        <section class="work-block">
-            <header class="section-label"><h2>[+] Process</h2></header>
-            <div class="prose">
-                {{ content }}
-            </div>
-        </section>
+        {%- if page.repo %}
+        <a class="btn" href="{{ page.repo }}" target="_blank" rel="noopener">[ 저장소 ↗ ]</a>
         {%- endif %}
+    </p>
+    {%- endif %}
+</header>
 
-        {%- assign logs = site.posts | where: "work", page.slug %}
-        <section class="work-block">
-            <header class="section-label">
-                <h2>[+] Devlog</h2>
-                <span>{{ logs.size }} posts</span>
-            </header>
-            {%- if logs.size > 0 %}
-            <ul class="log-list log-list--in-work">
-                {%- for post in logs %}
-                {% include post-row.html post=post %}
-                {%- endfor %}
-            </ul>
-            {%- else %}
-            <p class="empty">[-] 아직 기록이 없습니다.</p>
-            {%- endif %}
-        </section>
+<section class="block" aria-labelledby="spec-h">
+    <p class="cmd"><span class="ps">$</span> cat {{ page.slug }}/package.info</p>
+    <h2 id="spec-h" class="visually-hidden">스펙</h2>
+    <dl class="kv">
+        <dt>tags</dt>
+        <dd class="opt">{{ page.tags | join: " · " }}</dd>
+        {%- if page.role %}
+        <dt>role</dt>
+        <dd>{{ page.role }}</dd>
+        {%- endif %}
+        <dt>year</dt>
+        <dd>{{ page.year }}</dd>
+        <dt>repo</dt>
+        <dd>{% if page.repo %}<a href="{{ page.repo }}" target="_blank" rel="noopener">{{ page.repo | remove: "https://" }}</a>{% else %}<span class="dim">비공개</span>{% endif %}</dd>
+        <dt>demo</dt>
+        <dd>{% if page.demo %}<a href="{{ page.demo }}" target="_blank" rel="noopener">{{ page.demo | remove: "https://" }}</a>{% else %}<span class="dim">없음</span>{% endif %}</dd>
+    </dl>
+</section>
 
-        <nav class="pager" aria-label="다른 작품">
-            {%- if prev %}
-            <a class="pager__link" href="{{ prev.url | relative_url }}"><span>← 이전</span>{{ prev.title }}</a>
-            {%- else %}<span></span>{%- endif %}
-            {%- if next %}
-            <a class="pager__link pager__link--next" href="{{ next.url | relative_url }}"><span>다음 →</span>{{ next.title }}</a>
+{%- if page.screenshots and page.screenshots.size > 0 %}
+<section class="block" aria-labelledby="shots-h">
+    <p class="cmd"><span class="ps">$</span> imgcat {{ page.slug }}/*.png</p>
+    <h2 id="shots-h" class="block__meta">{{ page.screenshots.size }} shots</h2>
+    <div class="shots">
+        {%- for shot in page.screenshots %}
+        <figure class="imgcat">
+            <a href="{{ shot.src | relative_url }}" target="_blank" rel="noopener">
+                <img src="{{ shot.src | relative_url }}" alt="{{ shot.caption | default: page.title }}" loading="lazy">
+            </a>
+            {%- if shot.caption %}
+            <figcaption class="imgcat__caption">Fig {{ forloop.index }}. {{ shot.caption }}</figcaption>
             {%- endif %}
-        </nav>
+        </figure>
+        {%- endfor %}
     </div>
-</article>
+</section>
+{%- endif %}
+
+{%- assign body = content | strip -%}
+{%- if body != "" %}
+<section class="block" aria-labelledby="process-h">
+    <p class="cmd"><span class="ps">$</span> less {{ page.slug }}/PROCESS.md</p>
+    <h2 id="process-h" class="visually-hidden">작업 과정</h2>
+    <div class="prose">
+        {{ content }}
+    </div>
+</section>
+{%- endif %}
+
+{%- assign logs = site.posts | where: "work", page.slug %}
+<section class="block" aria-labelledby="devlog-h">
+    <p class="cmd"><span class="ps">$</span> git log --oneline -- projects/{{ page.slug }}/</p>
+    <h2 id="devlog-h" class="block__meta">{{ logs.size }} posts</h2>
+    {%- if logs.size > 0 %}
+    <ul class="log">
+        {%- for post in logs %}
+        {% include post-row.html post=post summary=true %}
+        {%- endfor %}
+    </ul>
+    {%- else %}
+    <p class="empty">fatal: 이 작품에는 아직 기록이 없습니다.</p>
+    {%- endif %}
+</section>
+
+<nav class="pager" aria-label="다른 작품">
+    {%- if prev %}
+    <a href="{{ prev.url | relative_url }}"><span class="pager__label">cd ../{{ prev.slug }}  ←</span><span class="pager__title">{{ prev.title }}</span></a>
+    {%- endif %}
+    {%- if next %}
+    <a class="pager__next" href="{{ next.url | relative_url }}"><span class="pager__label">→  cd ../{{ next.slug }}</span><span class="pager__title">{{ next.title }}</span></a>
+    {%- endif %}
+</nav>
