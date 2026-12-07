@@ -6,8 +6,8 @@ order: 1                      # 진열장 순서 (작을수록 앞)
 year: 2026
 role: 기획 · 디자인 · 개발      # (선택) 맡은 역할
 tags: [Jekyll, GitHub Pages]  # 사용 기술
-repo: https://github.com/coldzero7362/portfolio_display   # (선택) 저장소
-demo: https://coldzero7362.github.io/portfolio_display/  # (선택) 데모
+repo: https://github.com/coldzero7362/coldzero7362.github.io   # (선택) 저장소
+demo: https://coldzero7362.github.io/  # (선택) 데모
 # (선택) 스크린샷. 첫 장이 진열장 카드 썸네일이 됩니다
 screenshots:
   - src: /assets/img/projects/portfolio-display/home.png

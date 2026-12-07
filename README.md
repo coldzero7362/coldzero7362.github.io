@@ -3,7 +3,7 @@
 
 ## 구조
 
-GitHub Pages + Jekyll. `main` 브랜치가 https://coldzero7362.github.io/portfolio_display/ 로 배포된다.
+GitHub Pages + Jekyll. `main` 브랜치가 https://coldzero7362.github.io/ 로 배포된다.
 
 | 파일 | 내용 |
 |---|---|
