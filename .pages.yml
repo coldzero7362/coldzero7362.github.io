@@ -25,7 +25,7 @@ content:
       - name: work
         label: 연결할 작품
         type: string
-        description: _works 폴더의 작품 파일 이름 (예 portfolio-display). 비워 두면 작품과 연결하지 않습니다.
+        description: _projects 폴더의 작품 파일 이름 (예 portfolio-display). 비워 두면 작품과 연결하지 않습니다.
       - name: tags
         label: 태그
         type: string
@@ -45,7 +45,7 @@ content:
   - name: works
     label: 작품
     type: collection
-    path: _works
+    path: _projects
     filename:
       template: "{primary}.md"
       field: create

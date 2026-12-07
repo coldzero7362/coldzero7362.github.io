@@ -2,7 +2,7 @@
   작업 일지 목록 한 줄.  사용: {% include post-row.html post=post %}
 {%- endcomment -%}
 {%- assign p = include.post -%}
-{%- assign w = site.works | where: "slug", p.work | first -%}
+{%- assign w = site.projects | where: "slug", p.work | first -%}
 <li class="log-row">
     <time class="log-row__date" datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%Y.%m.%d" }}</time>
     <div class="log-row__body">

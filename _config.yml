@@ -5,18 +5,18 @@ baseurl: "/portfolio_display"   # 저장소 이름. coldzero7362.github.io 저�
 
 markdown: kramdown
 
-# 작업 일지(Devlog): _posts/YYYY-MM-DD-제목.md → /devlog/연/월/일/제목/
-permalink: /devlog/:year/:month/:day/:title/
+# 작업 일지(Devlog): _posts/YYYY-MM-DD-제목.md → /blog/제목/
+permalink: /blog/:title/
 
-# 작품 = _works/ 폴더의 .md 파일 하나. 파일마다 /works/<파일이름>/ 상세 페이지가 생긴다
+# 작품 = _projects/ 폴더의 .md 파일 하나. 파일마다 /projects/<파일이름>/ 상세 페이지가 생긴다
 collections:
-  works:
+  projects:
     output: true
-    permalink: /works/:name/
+    permalink: /projects/:name/
 
 defaults:
   - scope:
-      type: works
+      type: projects
     values:
       layout: work
   - scope:

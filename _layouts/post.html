@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{%- assign work = site.works | where: "slug", page.work | first -%}
+{%- assign work = site.projects | where: "slug", page.work | first -%}
 {%- if work -%}
   {%- assign siblings = site.posts | where: "work", page.work | sort: "date" -%}
 {%- endif -%}
@@ -9,7 +9,7 @@ layout: default
 <article class="section section--top">
     <div class="container container--narrow">
         <nav class="crumbs" aria-label="현재 위치">
-            <a href="{{ '/devlog/' | relative_url }}">devlog</a>
+            <a href="{{ '/blog/' | relative_url }}">devlog</a>
             {%- if work %}
             <span aria-hidden="true">/</span>
             <a href="{{ work.url | relative_url }}">{{ work.slug }}</a>
@@ -54,6 +54,6 @@ layout: default
         </nav>
         {%- endif %}
 
-        <p class="post-back"><a href="{{ '/devlog/' | relative_url }}">← 작업 일지 목록</a></p>
+        <p class="post-back"><a href="{{ '/blog/' | relative_url }}">← 작업 일지 목록</a></p>
     </div>
 </article>

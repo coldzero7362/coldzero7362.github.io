@@ -2,7 +2,7 @@
 layout: default
 ---
 {%- assign profile = site.data.profile -%}
-{%- assign works = site.works | sort: "order" -%}
+{%- assign works = site.projects | sort: "order" -%}
 {%- assign avatar = site.static_files | where: "path", profile.image | first -%}
 
 <!-- 프로필: 페이지에 하나뿐인 다크 터미널 카드 -->
@@ -36,14 +36,14 @@ layout: default
                 {%- for link in profile.links %}
                 <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label | downcase }} ↗</a></li>
                 {%- endfor %}
-                <li><a href="#works">works ↓</a></li>
+                <li><a href="#projects">works ↓</a></li>
             </ul>
         </div>
     </div>
 </section>
 
 <!-- 진열장 -->
-<section id="works" class="section">
+<section id="projects" class="section">
     <div class="container">
         <header class="section-label">
             <h2>[+] Works</h2>
@@ -78,11 +78,11 @@ layout: default
 </section>
 
 <!-- 최근 작업 일지 -->
-<section id="devlog" class="section">
+<section id="blog" class="section">
     <div class="container">
         <header class="section-label">
             <h2>[+] Devlog</h2>
-            <a href="{{ '/devlog/' | relative_url }}">전체 {{ site.posts.size }}편 →</a>
+            <a href="{{ '/blog/' | relative_url }}">전체 {{ site.posts.size }}편 →</a>
         </header>
 
         {%- if site.posts.size > 0 %}

@@ -14,7 +14,7 @@ summary: _posts 폴더에 마크다운 파일을 넣으면 작업 일지가 되�
 ```yaml
 ---
 title: 글 제목
-work: portfolio-display      # _works/ 의 작품 파일 이름. 없으면 작품 연결 없이 올라감
+work: portfolio-display      # _projects/ 의 작품 파일 이름. 없으면 작품 연결 없이 올라감
 tags: [Jekyll, Liquid]       # 쓴 기술이나 주제
 summary: 목록에 보일 한 줄 요약
 ---
