@@ -3,8 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
-    <meta name="description" content="{{ page.summary | default: site.description }}">
+    {% include head-meta.html %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
@@ -16,7 +15,7 @@
             <a class="site-logo" href="{{ '/' | relative_url }}">▌{{ site.title }}</a>
             <nav class="site-nav" aria-label="주요 메뉴">
                 <a href="{{ '/' | relative_url }}#profile">Profile</a>
-                <a href="{{ '/' | relative_url }}#projects">Works</a>
+                <a class="site-nav__keep" href="{{ '/projects/' | relative_url }}"{% if page.url contains '/projects/' %} aria-current="page"{% endif %}>Works</a>
                 <a class="site-nav__keep" href="{{ '/blog/' | relative_url }}"{% if page.url contains '/blog/' %} aria-current="page"{% endif %}>Devlog</a>
                 <a class="btn btn--primary" href="https://github.com/coldzero7362" target="_blank" rel="noopener">GitHub ↗</a>
             </nav>

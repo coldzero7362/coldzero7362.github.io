@@ -1,0 +1,26 @@
+---
+layout: default
+title: Works
+summary: cykim이 만든 작품 목록. 무엇을 만들었고 어떻게 만들었는지 작품마다 적었습니다.
+---
+{%- assign works = site.projects | sort: "order" -%}
+
+<section class="section section--top">
+    <div class="container">
+        <header class="page-head">
+            <h1 class="page-head__title">작품</h1>
+            <p class="page-head__lead">만든 것들을 진열해 둡니다. 카드를 누르면 만든 이유와 작업 과정을 볼 수 있습니다.</p>
+        </header>
+
+        <header class="section-label">
+            <h2>[+] Works</h2>
+            <span>{{ works.size }} pieces</span>
+        </header>
+
+        {%- if works.size > 0 %}
+        {% include cabinet.html works=works %}
+        {%- else %}
+        <p class="empty">[-] 아직 진열한 작품이 없습니다.</p>
+        {%- endif %}
+    </div>
+</section>

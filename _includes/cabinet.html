@@ -1,0 +1,27 @@
+{%- comment -%}
+  작품 진열장 카드 목록.  사용: {% include cabinet.html works=works %}
+{%- endcomment -%}
+        <ul class="cabinet">
+            {%- for work in include.works %}
+            {%- assign cover = work.screenshots | first %}
+            <li class="exhibit">
+                <a class="exhibit__link" href="{{ work.url | relative_url }}">
+                    {%- if cover %}
+                    <img class="exhibit__object" src="{{ cover.src | relative_url }}" alt="" loading="lazy">
+                    {%- else %}
+                    <div class="exhibit__object" aria-hidden="true">{{ work.title | slice: 0 }}</div>
+                    {%- endif %}
+                    {%- assign logs = site.posts | where: "work", work.slug %}
+                    <p class="exhibit__meta">{% include work-number.html n=forloop.index %} · {{ work.year }}{% if logs.size > 0 %} · log {{ logs.size }}{% endif %}</p>
+                    <h3 class="exhibit__title">{{ work.title }}</h3>
+                    <p class="exhibit__summary">{{ work.summary }}</p>
+                    <p class="exhibit__tags">
+                        {%- for tag in work.tags %}
+                        <span>[{{ tag }}]</span>
+                        {%- endfor %}
+                    </p>
+                    <span class="exhibit__more">자세히 보기 →</span>
+                </a>
+            </li>
+            {%- endfor %}
+        </ul>

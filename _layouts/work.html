@@ -15,7 +15,7 @@ layout: default
 <article class="section section--detail">
     <div class="container">
         <nav class="crumbs" aria-label="현재 위치">
-            <a href="{{ '/' | relative_url }}#projects">works</a>
+            <a href="{{ '/projects/' | relative_url }}">works</a>
             <span aria-hidden="true">/</span>
             <span>{{ page.slug }}</span>
         </nav>
@@ -64,12 +64,12 @@ layout: default
             </dl>
         </section>
 
+        {%- if page.screenshots and page.screenshots.size > 0 %}
         <section class="work-block">
             <header class="section-label">
                 <h2>[+] Screenshots</h2>
-                <span>{{ page.screenshots.size | default: 0 }} shots</span>
+                <span>{{ page.screenshots.size }} shots</span>
             </header>
-            {%- if page.screenshots and page.screenshots.size > 0 %}
             <div class="shots">
                 {%- for shot in page.screenshots %}
                 <figure class="shot">
@@ -82,10 +82,8 @@ layout: default
                 </figure>
                 {%- endfor %}
             </div>
-            {%- else %}
-            <p class="shot shot--empty">[-] 스크린샷 준비 중</p>
-            {%- endif %}
         </section>
+        {%- endif %}
 
         {%- assign body = content | strip -%}
         {%- if body != "" %}

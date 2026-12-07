@@ -12,10 +12,16 @@ GitHub Pages + Jekyll. `main` 브랜치가 https://coldzero7362.github.io/ 로 �
 | `assets/img/projects/<작품>/` | 작품 스크린샷 |
 | `_posts/YYYY-MM-DD-제목.md` | 작업 일지 글. 머리말 `work: <작품 파일 이름>` 으로 작품과 연결 |
 | `blog/index.html` | 작업 일지 목록 (전체 / 작품별) |
+| `projects/index.html` | 작품 목록 (`/projects/`). 카드는 `_includes/cabinet.html` 을 홈과 같이 쓴다 |
+| `_drafts/*.md` | 작업 일지 초안. 사이트에 올라가지 않는다. 다 쓰면 날짜를 붙여 `_posts/` 로 옮긴다 |
+| `_includes/head-meta.html` | 탭 제목·설명·공유 카드(OG)·canonical·JSON-LD·파비콘·RSS 링크 |
+| `404.html`, `favicon.svg` | 없는 주소 안내 페이지, 파비콘 |
 | `assets/css/main.css` | 스타일 (테마의 style.css와 겹치지 않게 main.css) |
 | `assets/img/profile.jpg` | 프로필 사진 (없으면 이니셜 표시) |
 | `_includes/wordmark.html` | 픽셀 로고 SVG 생성 (글리프: `_data/glyphs.yml`) |
 | `DESIGN.md` | UI 디자인 기준 |
+
+`/feed.xml`(RSS)과 `/sitemap.xml`은 `jekyll-feed`, `jekyll-sitemap` 플러그인이 만든다. 작품 머리말에 `published: false`를 넣으면 진열장에서 빠진다.
 
 ## 작품 추가하기
 

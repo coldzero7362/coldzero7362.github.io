@@ -4,6 +4,11 @@ title: Devlog
 summary: 작품을 만들며 남긴 작업 과정 기록
 ---
 {%- assign works = site.projects | sort: "order" -%}
+{%- assign grouped = 0 -%}
+{%- for work in works -%}
+  {%- assign logs = site.posts | where: "work", work.slug -%}
+  {%- if logs.size > 0 %}{% assign grouped = grouped | plus: 1 %}{% endif -%}
+{%- endfor -%}
 
 <section class="section section--top">
     <div class="container">
@@ -29,7 +34,8 @@ summary: 작품을 만들며 남긴 작업 과정 기록
     </div>
 </section>
 
-<!-- 작품별로 묶어 보기. 작품 상세 페이지의 Devlog 칸에서 #work-<작품 파일 이름> 으로 링크 -->
+<!-- 작품별로 묶어 보기. 작품 상세 페이지의 Devlog 칸에서 #work-<작품 파일 이름> 으로 링크. 작품에 연결된 글이 없으면 칸째 숨김 -->
+{%- if grouped > 0 %}
 <section class="section">
     <div class="container">
         <header class="section-label">
@@ -52,3 +58,4 @@ summary: 작품을 만들며 남긴 작업 과정 기록
         {%- endfor %}
     </div>
 </section>
+{%- endif %}
