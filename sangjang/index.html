@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@400;700;800&family=Song+Myung&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 /* Layout: 왼쪽은 작성 패널, 오른쪽은 책상 위에 놓인 A4 상장 미리보기. 좁은 화면에서는 미리보기가 위로 */
 :root {
@@ -199,7 +200,13 @@ header.brand .home:hover { color: var(--ink); text-decoration: underline; }
 
     <div class="group">
       <h2>여러 명 한 번에</h2>
-      <label class="field"><span>수상자 명단 (한 줄에 한 명, “이름, 소속”)</span><textarea id="batch" rows="4" placeholder="이서윤, 3학년 2반&#10;박도현, 3학년 5반"></textarea></label>
+      <div class="field"><span>엑셀 명단 (No. · 상 이름 · 추천 조건 · 선정자 · 상장 멘트 초안)</span>
+        <span class="inline"><button type="button" class="primary" id="xlsPick">엑셀 불러오기</button><button type="button" id="xlsSample">양식 받기</button><button type="button" id="xlsClear" hidden>비우기</button></span>
+        <input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+      <p class="hint" id="xlsInfo">엑셀의 상 이름, 선정자, 상장 멘트로 한 행에 한 장씩 만듭니다. 소속 열이 있으면 그것도 씁니다.</p>
+      <label class="check"><input type="checkbox" id="xlsAll"> 선정자가 빈 행도 만들기 (이름은 빈칸)</label>
+      <label class="field"><span>또는 직접 입력 (한 줄에 한 명, “이름, 소속”)</span><textarea id="batch" rows="4" placeholder="이서윤, 3학년 2반&#10;박도현, 3학년 5반"></textarea></label>
       <p class="hint">명단이 있으면 한 사람마다 한 장씩 만들고, 호수의 마지막 숫자를 1씩 올립니다. PDF로 저장하면 모든 장이 한 파일에 들어갑니다.</p>
     </div>
   </section>
@@ -501,13 +508,18 @@ function render(ctx, d, scale) {
   // 날짜, 수여자, 직인
   if (String(d.date).trim()) { fitFont(ctx, d.bodyFont, false, 64, d.date, innerW); ctx.textAlign = "center"; ctx.fillText(d.date, cx, t.dateY); }
   const issuer = String(d.issuer).trim();
+  const hasSeal = d.seal && (sealImg || String(d.sealText).trim()), ss = 230;
   let endX = cx, isz = 86;
   if (issuer) {
-    isz = fitFont(ctx, d.bodyFont, true, 86, issuer, innerW - 120); ctx.textAlign = "center"; ctx.fillText(issuer, cx, t.issuerY);
-    endX = cx + ctx.measureText(issuer).width / 2;
+    // 직인이 있으면 이름 오른쪽에 직인 자리를 남긴다
+    const room = hasSeal ? ss * 0.95 : 0;
+    isz = fitFont(ctx, d.bodyFont, true, 86, issuer, innerW - room);
+    const iw = ctx.measureText(issuer).width, ix = Math.min(cx, t.right - room - iw / 2);
+    ctx.textAlign = "center"; ctx.fillText(issuer, ix, t.issuerY);
+    endX = ix + iw / 2;
   }
-  if (d.seal && (sealImg || String(d.sealText).trim())) {
-    const ss = 230, sx = Math.min(endX + ss * 0.28, t.right + 60 - ss / 2), sy = t.issuerY - isz * 0.36;
+  if (hasSeal) {
+    const sx = endX + ss * 0.5 - 6, sy = t.issuerY - isz * 0.36;
     ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.92;
     ctx.translate(sx, sy); ctx.rotate(-0.025);
     if (sealImg) {
@@ -527,7 +539,23 @@ function bump(num, k) {
   const v = String(parseInt(m[2], 10) + k).padStart(m[2].length, "0");
   return m[1] + v + m[3];
 }
+function xlsPages() {
+  if (!Array.isArray(S.rows) || !S.rows.length) return null;
+  return S.rows.filter((r) => S.xlsAll || String(r.name || "").trim());
+}
 function pages() {
+  const xr = xlsPages();
+  if (xr) {
+    if (!xr.length) return [S];
+    return xr.map((r, i) => ({
+      ...S,
+      award: r.award || S.award,
+      name: r.name || "",
+      body: r.body || S.body,
+      affiliation: r.affiliation !== undefined ? r.affiliation : S.affiliation,
+      number: bump(S.number, i),
+    }));
+  }
   const list = String(S.batch).split("\n").map((s) => s.trim()).filter(Boolean);
   if (!list.length) return [S];
   return list.map((line, i) => {
@@ -626,6 +654,7 @@ function renderFull(d) {
 }
 const safe = (s) => String(s || "").replace(/[\\/:*?"<>|]/g, "").trim();
 function fallback(msg, cv) {
+  if (!cv) { status(msg.split(".")[0] + "."); return; }
   $("modalMsg").textContent = msg;
   $("modalImg").src = cv.toDataURL("image/png");
   $("modal").hidden = false; $("modalClose").focus();
@@ -681,6 +710,71 @@ $("print").addEventListener("click", async () => {
   }
   window.print();
 });
+
+/* ---------- 엑셀 명단 ---------- */
+const norm = (s) => String(s == null ? "" : s).replace(/[\s.·:()]/g, "").toLowerCase();
+function parseRows(aoa) {
+  let hi = -1;
+  for (let i = 0; i < Math.min(aoa.length, 15); i++) {
+    if (aoa[i].some((c) => /상이름|선정자|멘트|수상자/.test(norm(c)))) { hi = i; break; }
+  }
+  const head = hi >= 0 ? aoa[hi].map(norm) : [];
+  const find = (re, not = []) => head.findIndex((h, i) => re.test(h) && !not.includes(i));
+  let award = find(/^(상이름|상명|상|시상명|부문)$/);
+  let name = find(/^(선정자|수상자|성명|이름|받는사람)$/, [award]);
+  let body = find(/멘트|본문|내용|문구|공적/, [award, name]);
+  const aff = find(/소속|부서|학년|반$/, [award, name, body]);
+  const no = find(/^(no|번호|순번)$/);
+  if (hi < 0 || award < 0) { award = 1; name = 3; body = 4; }   // 머리글이 없으면 예시 양식의 열 순서
+  const rows = [];
+  for (const r of aoa.slice(hi + 1)) {
+    const get = (i) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
+    const row = { no: get(no), award: get(award), name: get(name), body: get(body) };
+    if (aff >= 0) row.affiliation = get(aff);
+    if (row.award || row.body || row.name) rows.push(row);
+  }
+  return { rows, found: { award: award >= 0, name: name >= 0, body: body >= 0 } };
+}
+function syncXls() {
+  const has = Array.isArray(S.rows) && S.rows.length > 0;
+  $("xlsClear").hidden = !has;
+  $("xlsAll").checked = !!S.xlsAll;
+  $("batch").disabled = has;
+  if (!has) { $("xlsInfo").textContent = "엑셀의 상 이름, 선정자, 상장 멘트로 한 행에 한 장씩 만듭니다. 소속 열이 있으면 그것도 씁니다."; return; }
+  const named = S.rows.filter((r) => String(r.name || "").trim()).length, n = xlsPages().length;
+  $("xlsInfo").textContent = `${S.xlsName || "엑셀"} · ${S.rows.length}개 행, 선정자 ${named}명 → ${n}장` +
+    (n ? "" : ". 선정자를 채우거나 ‘선정자가 빈 행도 만들기’를 켜세요.");
+}
+$("xlsPick").addEventListener("click", () => $("xlsFile").click());
+$("xlsFile").addEventListener("change", async () => {
+  const file = $("xlsFile").files[0]; $("xlsFile").value = "";
+  if (!file) return;
+  if (!window.XLSX) { status("엑셀 도구를 불러오지 못했습니다. 새로고침한 뒤 다시 시도하세요."); return; }
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const { rows } = parseRows(XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false }));
+    if (!rows.length) { status("엑셀에서 읽을 행을 찾지 못했습니다. 첫 시트에 ‘상 이름’, ‘선정자’, ‘상장 멘트’ 열이 있는지 확인하세요."); return; }
+    S.rows = rows; S.xlsName = file.name; page = 0;
+    syncXls(); schedule();
+    status(`${file.name}에서 ${rows.length}개 행을 읽었습니다.`);
+  } catch (e) { status("엑셀 파일을 읽지 못했습니다. .xlsx, .xls, .csv 파일인지 확인하세요."); }
+});
+$("xlsClear").addEventListener("click", () => { S.rows = []; S.xlsName = ""; page = 0; syncXls(); schedule(); status("엑셀 명단을 비웠습니다."); });
+$("xlsAll").addEventListener("change", () => { S.xlsAll = $("xlsAll").checked; page = 0; syncXls(); schedule(); });
+$("xlsSample").addEventListener("click", () => {
+  if (!window.XLSX) { status("엑셀 도구를 불러오지 못했습니다. 새로고침한 뒤 다시 시도하세요."); return; }
+  const ws = XLSX.utils.aoa_to_sheet([
+    ["No.", "상 이름", "추천 조건", "선정자", "상장 멘트 초안"],
+    [1, "떡상", "출근길이나 회의실에서 밝은 인사와 하이텐션으로 주변 공기를 단숨에 띄우는 사람", "김하늘", "위 사람은 출근길과 회의실의 무거운 공기마저 단숨에 끌어올리는 눈부신 하이텐션과 밝은 인사로 사내 분위기를 연일 상한가로 이끌었기에 이 상장을 수여합니다."],
+    [2, "웃상", "누구의 말이나 농담에도 진심으로 활짝 웃어 주고 호응해 주는 사람", "", "위 사람은 어떤 말과 소소한 농담에도 진심 어린 미소와 폭풍 리액션으로 화답하여 말하는 사람까지 신나게 만들었기에 이 상장을 수여합니다."],
+  ]);
+  ws["!cols"] = [{ wch: 5 }, { wch: 10 }, { wch: 50 }, { wch: 10 }, { wch: 80 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "상장 명단");
+  const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+  save("상장_명단_양식.xlsx", new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), null);
+});
+syncXls();
 
 fill(); drawThumbs(); schedule();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); drawThumbs(); });
