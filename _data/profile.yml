@@ -10,7 +10,7 @@ prompt:
   - cmd: whoami
     value: Web Developer
   - cmd: stack
-    value: PHP · CodeIgniter 4 · Docker
+    value: PHP · Laravel · Kotlin · Docker
   - cmd: status
     value: 새로운 것을 만드는 중
 

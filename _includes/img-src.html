@@ -1,0 +1,18 @@
+{%- comment -%}
+  이미지 주소 만들기.  사용: {% include img-src.html src=shot.src %}  (공유 카드처럼 전체 주소가 필요하면 absolute=true)
+    https://...            그대로 (다른 곳에 올린 이미지)
+    /assets/img/...        이 사이트 안의 파일
+    lunch-roulette/a.png   _config.yml 의 image_host(R2 공개 주소) 뒤에 붙임
+{%- endcomment -%}
+{%- assign s = include.src | strip -%}
+{%- assign head = s | slice: 0 -%}
+{%- if s contains "://" -%}
+{{ s }}
+{%- elsif head == "/" -%}
+{%- if include.absolute %}{{ s | absolute_url }}{% else %}{{ s | relative_url }}{% endif -%}
+{%- else -%}
+{%- assign host = site.image_host | strip -%}
+{%- assign tail = host | slice: -1 -%}
+{%- unless tail == "/" %}{% assign host = host | append: "/" %}{% endunless -%}
+{{ host | append: s }}
+{%- endif -%}
