@@ -182,6 +182,18 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
       </div>
       <label class="check"><input type="checkbox" id="stamp"> 도장 찍기</label>
     </div>
+
+    <div class="group">
+      <h2>종이 바탕</h2>
+      <label class="field"><span>바탕</span>
+        <select id="paper">
+          <option value="aged">바랜 종이 (화면·이미지 공유용)</option>
+          <option value="tint">연한 미색</option>
+          <option value="plain">흰 종이 (인쇄 추천)</option>
+        </select>
+      </label>
+      <p class="hint">프린터는 연한 바탕색을 넓게 찍으면 누렇거나 탁한 색이 납니다. 인쇄할 때는 ‘흰 종이’로 두고 미색 용지나 크라프트지에 뽑으면 종이 색이 바탕이 되어 가장 깨끗합니다.</p>
+    </div>
   </section>
 
   <section class="stage" aria-label="미리보기">
@@ -243,7 +255,7 @@ const DEF = {
   opinion: "언제나 성실하고 따뜻한 태도로 팀에 큰 힘이 되어 주는 우리 회사의 소중한 동료입니다. 올 한 해도 정말 수고 많았습니다!",
   opFont: "pen", award: "든든한 해결사상",
   ratingLabels: "매우 훌륭함, 훌륭함, 좋음, 보통, 더 노력해!", rating: 0,
-  stamp: true, stampText: "칭찬상", issuer: "하늘소프트",
+  stamp: true, stampText: "칭찬상", issuer: "하늘소프트", paper: "aged",
   rows: [], xlsAll: false, xlsName: "",
 };
 let S = JSON.parse(JSON.stringify(DEF));
@@ -254,12 +266,19 @@ const $ = (id) => document.getElementById(id);
 
 /* ---------- 그리기 도우미 ---------- */
 function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-let paperCache = null;
-function paper() {
-  if (paperCache) return paperCache;
+const PAPER = {
+  aged:  { bg: C.paper,   cell: C.beige,   box: "rgba(255,250,235,0.55)", aged: true },
+  tint:  { bg: "#FBF6EA", cell: "#EFE4CB", box: "rgba(255,255,255,0.5)",  aged: false },
+  plain: { bg: "#FFFFFF", cell: "#F1EADB", box: null,                    aged: false },
+};
+const paperCache = {};
+function paper(mode) {
+  const pm = PAPER[mode] || PAPER.aged, key = PAPER[mode] ? mode : "aged";
+  if (paperCache[key]) return paperCache[key];
   const cv = document.createElement("canvas"); cv.width = W / 2; cv.height = H / 2;
   const g = cv.getContext("2d"), w = cv.width, h = cv.height, r = rng(11);
-  g.fillStyle = C.paper; g.fillRect(0, 0, w, h);
+  g.fillStyle = pm.bg; g.fillRect(0, 0, w, h);
+  if (!pm.aged) return (paperCache[key] = cv);
   for (let i = 0; i < 9; i++) { // 오래된 종이 얼룩
     const x = r() * w, y = r() * h, rad = 60 + r() * 220;
     const gr = g.createRadialGradient(x, y, 0, x, y, rad);
@@ -270,7 +289,7 @@ function paper() {
   vg.addColorStop(0, "rgba(150,105,40,0)"); vg.addColorStop(1, "rgba(150,105,40,0.30)");
   g.fillStyle = vg; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(90,60,20,${0.04 + r() * 0.1})`; g.fillRect(r() * w, r() * h, 1 + r() * 1.6, 1 + r() * 1.6); }
-  return (paperCache = cv);
+  return (paperCache[key] = cv);
 }
 function speckle(cv, seed, n) {
   const g = cv.getContext("2d"), r = rng(seed);
@@ -346,7 +365,8 @@ function cellText(ctx, txt, x, y, w, h, fontFn, size, color = C.ink) {
 /* ---------- 통지표 그리기 ---------- */
 function render(ctx, d, scale) {
   ctx.save(); ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.drawImage(paper(), 0, 0, W, H);
+  const pm = PAPER[d.paper] || PAPER.aged, beige = pm.cell;
+  ctx.drawImage(paper(d.paper), 0, 0, W, H);
   ctx.lineJoin = "round";
   const L = 150, R = 1950, CW = R - L, cx = W / 2;
 
@@ -387,7 +407,7 @@ function render(ctx, d, scale) {
   const cols = [["성 명", 200, 1], [d.name, 420, 0], ["소 속", 200, 1], [d.aff, 380, 0], ["발행일", 200, 1], [d.date, 400, 0]];
   let x = L;
   for (const [txt, w, isLab] of cols) {
-    if (isLab) { ctx.fillStyle = C.beige; ctx.fillRect(x, iy, w, ih); }
+    if (isLab) { ctx.fillStyle = beige; ctx.fillRect(x, iy, w, ih); }
     cellText(ctx, String(txt || ""), x, iy, w, ih, isLab ? labF : valF, isLab ? 48 : 52);
     x += w;
   }
@@ -397,9 +417,9 @@ function render(ctx, d, scale) {
 
   // 평가 표
   const items = (d.items || []).slice(0, MAX_ITEMS), n = Math.max(1, items.length);
-  const ty = 860, th = 118, rowsTop = ty + th, rowH = Math.min(230, (1810 - rowsTop) / n);
+  const ty = 860, th = 118, rowsTop = ty + th, rowH = Math.min(300, (1810 - rowsTop) / n);
   const tx = [L, L + 400, L + 1500, R];
-  ctx.fillStyle = C.beige; ctx.fillRect(L, ty, CW, th);
+  ctx.fillStyle = beige; ctx.fillRect(L, ty, CW, th);
   ["평 가 항 목", "평 가 내 용", "등 급"].forEach((t, i) => cellText(ctx, t, tx[i], ty, tx[i + 1] - tx[i], th, labF, 50));
   items.forEach((it, i) => {
     const y = rowsTop + i * rowH;
@@ -421,8 +441,10 @@ function render(ctx, d, scale) {
   // 종합 의견 (줄 공책)
   const by0 = 1870, bh0 = 540, ow = 1080;
   const box = (bx, bwid) => {
-    ctx.fillStyle = "rgba(255,250,235,0.55)"; ctx.strokeStyle = C.ink; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(bx, by0, bwid, bh0, 26); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(bx, by0, bwid, bh0, 26);
+    if (pm.box) { ctx.fillStyle = pm.box; ctx.fill(); }
+    ctx.stroke();
   };
   box(L, ow);
   cellText(ctx, "종 합 의 견", L, by0 + 20, ow, 90, labF, 50);
@@ -458,7 +480,7 @@ function render(ctx, d, scale) {
 
   // 종합 평가
   const ry = 2470, rh = 120, labels = String(d.ratingLabels || "").split(/[,，]/).map((s) => s.trim()).filter(Boolean).slice(0, 6);
-  ctx.fillStyle = C.beige; ctx.fillRect(L, ry, 300, rh);
+  ctx.fillStyle = beige; ctx.fillRect(L, ry, 300, rh);
   cellText(ctx, "종 합 평 가", L, ry, 300, rh, labF, 48);
   if (labels.length) {
     const cw = (CW - 300) / labels.length;
@@ -555,7 +577,7 @@ function schedule() {
 }
 
 /* ---------- 폼 ---------- */
-const textIds = ["head", "title", "name", "aff", "date", "opinion", "opFont", "award", "ratingLabels", "stampText", "issuer"];
+const textIds = ["head", "title", "name", "aff", "date", "opinion", "opFont", "award", "ratingLabels", "stampText", "issuer", "paper"];
 for (const [id, o] of Object.entries(OPF)) $("opFont").add(new Option(o.label, id));
 function fill() {
   textIds.forEach((id) => { $(id).value = S[id] ?? ""; });
