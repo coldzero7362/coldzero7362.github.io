@@ -194,6 +194,14 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
       </label>
       <p class="hint">프린터는 연한 바탕색을 넓게 찍으면 누렇거나 탁한 색이 납니다. 인쇄할 때는 ‘흰 종이’로 두고 미색 용지나 크라프트지에 뽑으면 종이 색이 바탕이 되어 가장 깨끗합니다.</p>
     </div>
+
+    <div class="group">
+      <h2>프린터 보정</h2>
+      <label class="check"><input type="checkbox" id="pureBlack"> 선과 글자를 순수 검정으로 (노란 번짐 줄이기)</label>
+      <label class="field"><span>노란색 위치 보정 <output id="yShiftOut"></output></span><input type="range" id="yShift" min="-1" max="1" step="0.05"></label>
+      <button type="button" id="calib">보정 테스트 인쇄</button>
+      <p class="hint">노란 토너가 아래로 밀려 찍히는 프린터라면, ‘보정 테스트 인쇄’를 한 장 뽑아 노란 테두리가 가장 적게 보이는 줄의 숫자를 넣으세요. 노랑이 위로 밀리면 음수입니다. 보정은 인쇄와 저장 파일에만 들어가고 미리보기에는 보이지 않습니다.</p>
+    </div>
   </section>
 
   <section class="stage" aria-label="미리보기">
@@ -255,7 +263,7 @@ const DEF = {
   opinion: "언제나 성실하고 따뜻한 태도로 팀에 큰 힘이 되어 주는 우리 회사의 소중한 동료입니다. 올 한 해도 정말 수고 많았습니다!",
   opFont: "pen", award: "든든한 해결사상",
   ratingLabels: "매우 훌륭함, 훌륭함, 좋음, 보통, 더 노력해!", rating: 0,
-  stamp: true, stampText: "칭찬상", issuer: "하늘소프트", paper: "aged",
+  stamp: true, stampText: "칭찬상", issuer: "하늘소프트", paper: "aged", pureBlack: true, yShift: 0,
   rows: [], xlsAll: false, xlsName: "",
 };
 let S = JSON.parse(JSON.stringify(DEF));
@@ -364,6 +372,7 @@ function cellText(ctx, txt, x, y, w, h, fontFn, size, color = C.ink) {
 
 /* ---------- 통지표 그리기 ---------- */
 function render(ctx, d, scale) {
+  C.ink = d.pureBlack ? "#000000" : "#2B2620"; // 순수 검정은 대부분 프린터가 검정 토너로만 찍는다
   ctx.save(); ctx.setTransform(scale, 0, 0, scale, 0, 0);
   const pm = PAPER[d.paper] || PAPER.aged, beige = pm.cell;
   ctx.drawImage(paper(d.paper), 0, 0, W, H);
@@ -456,7 +465,7 @@ function render(ctx, d, scale) {
   ctx.strokeStyle = C.rule; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
   for (let i = 1; i <= ruleCount; i++) { const y = by0 + 135 + i * gap; if (y > by0 + bh0 - 20) break; ctx.beginPath(); ctx.moveTo(L + 50, y); ctx.lineTo(L + ow - 50, y); ctx.stroke(); }
   ctx.setLineDash([]);
-  ctx.fillStyle = "#2A3550"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = d.pureBlack ? "#000000" : "#2A3550"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   olines.forEach((ln, i) => ctx.fillText(ln, L + 60, by0 + 135 + (i + 1) * gap - os * 0.16));
 
   // 수여하는 상
@@ -582,6 +591,8 @@ for (const [id, o] of Object.entries(OPF)) $("opFont").add(new Option(o.label, i
 function fill() {
   textIds.forEach((id) => { $(id).value = S[id] ?? ""; });
   $("stamp").checked = !!S.stamp;
+  $("pureBlack").checked = !!S.pureBlack;
+  $("yShift").value = S.yShift || 0; $("yShiftOut").textContent = fmtShift(S.yShift || 0);
   renderItems(); renderRatings(); syncXls();
 }
 textIds.forEach((id) => $(id).addEventListener("input", () => {
@@ -590,6 +601,9 @@ textIds.forEach((id) => $(id).addEventListener("input", () => {
   schedule();
 }));
 $("stamp").addEventListener("change", () => { S.stamp = $("stamp").checked; schedule(); });
+$("pureBlack").addEventListener("change", () => { S.pureBlack = $("pureBlack").checked; schedule(); });
+const fmtShift = (v) => `${v > 0 ? "+" : ""}${(+v).toFixed(2)}mm`;
+$("yShift").addEventListener("input", () => { S.yShift = +$("yShift").value; $("yShiftOut").textContent = fmtShift(S.yShift); schedule(); });
 $("today").addEventListener("click", () => { S.date = $("date").value = todayStr(); schedule(); });
 
 function renderItems() {
@@ -719,7 +733,73 @@ $("xlsSample").addEventListener("click", () => {
 
 /* ---------- 저장·인쇄 ---------- */
 const status = (msg) => { $("status").textContent = msg; };
-function renderFull(d) { const cv = document.createElement("canvas"); cv.width = 2480; cv.height = 3508; render(cv.getContext("2d"), d, cv.width / W); return cv; }
+const FULL_W = 2480, FULL_H = 3508, PX_PER_MM = FULL_H / 297; // A4 300dpi
+/* 노란 토너 위치 보정.
+   픽셀의 노랑 = (가장 밝은 채널 - 파랑). 검정·회색 성분(가장 밝은 채널)은 그대로 두고 노랑만 mm만큼 위로 당겨 둔다.
+   프린터가 노랑을 아래로 밀어 찍으면 제자리에 맞고, 검정 토너로만 찍히는 순수 검정은 건드리지 않는다. */
+function shiftYellow(cv, mm) {
+  const px = mm * PX_PER_MM;
+  if (!px) return cv;
+  const g = cv.getContext("2d"), w = cv.width, h = cv.height;
+  const img = g.getImageData(0, 0, w, h), d = img.data, n = w * h;
+  const yel = new Uint8Array(n), mx = new Uint8Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const m = Math.max(d[j], d[j + 1], d[j + 2]); mx[i] = m; yel[i] = m - d[j + 2];
+  }
+  const i0 = Math.floor(px), fr = px - i0;
+  for (let y = 0; y < h; y++) {
+    const y1 = y + i0, y2 = y1 + 1, ok1 = y1 >= 0 && y1 < h, ok2 = y2 >= 0 && y2 < h, o = y * w;
+    for (let x = 0; x < w; x++) {
+      const v = (ok1 ? yel[y1 * w + x] : 0) * (1 - fr) + (ok2 ? yel[y2 * w + x] : 0) * fr;
+      d[(o + x) * 4 + 2] = Math.max(0, mx[o + x] - v);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return cv;
+}
+function renderFull(d) {
+  const cv = document.createElement("canvas"); cv.width = FULL_W; cv.height = FULL_H;
+  render(cv.getContext("2d"), d, cv.width / W);
+  return shiftYellow(cv, +S.yShift || 0);
+}
+/* 보정 테스트: 줄마다 다른 보정값으로 붉은 띠·남색 글자·갈색 선·금색 별을 찍는다 */
+function calibSheet() {
+  const cv = document.createElement("canvas"); cv.width = FULL_W; cv.height = FULL_H;
+  const g = cv.getContext("2d"), k = FULL_W / W;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, FULL_W, FULL_H);
+  g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = "#000"; g.textBaseline = "middle";
+  g.textAlign = "center"; g.font = `800 76px ${FF.mj}`; g.fillText("노란색 위치 보정 테스트", W / 2, 200);
+  g.font = `400 40px ${FF.bt}`;
+  ["노란 테두리나 그림자가 가장 적게 보이는 줄의 숫자를 ‘노란색 위치 보정’에 넣으세요.",
+   "0.00mm 줄이 보정하지 않은 지금 상태입니다. 실제 통지표와 같은 프린터·설정(배율 100%)으로 뽑으세요."]
+    .forEach((t, i) => g.fillText(t, W / 2, 300 + i * 60));
+  const offs = [-0.3, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], top = 470, rh = 200;
+  offs.forEach((mm, i) => {
+    const y = top + i * rh;
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.textAlign = "left"; g.fillStyle = "#000"; g.font = `700 54px ${FF.bt}`; g.fillText(fmtShift(mm), 150, y + rh / 2);
+    const sw = 1520, row = document.createElement("canvas"); row.width = Math.round(sw * k); row.height = Math.round(rh * k);
+    const r = row.getContext("2d"); r.fillStyle = "#fff"; r.fillRect(0, 0, row.width, row.height); r.setTransform(k, 0, 0, k, 0, 0);
+    r.fillStyle = C.red; r.fillRect(0, 50, 380, 100);
+    r.fillStyle = C.navy; r.font = `400 76px ${FF.black}`; r.textBaseline = "middle"; r.fillText("통지표", 430, rh / 2);
+    r.strokeStyle = C.red; r.lineWidth = 6; [60, 100, 140].forEach((ly) => { r.beginPath(); r.moveTo(720, ly); r.lineTo(1250, ly); r.stroke(); });
+    r.fillStyle = C.gold; star(r, 1380, rh / 2, 70);
+    shiftYellow(row, mm);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(row, Math.round(430 * k), Math.round(y * k));
+    g.setTransform(k, 0, 0, k, 0, 0); g.strokeStyle = "#999"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(150, y + rh); g.lineTo(1950, y + rh); g.stroke();
+  });
+  return cv;
+}
+async function printCanvases(list) {
+  const area = $("printArea"); area.textContent = "";
+  for (const cv of list) {
+    const img = new Image(); img.alt = ""; img.src = cv.toDataURL("image/png");
+    await img.decode().catch(() => {}); area.appendChild(img);
+  }
+  window.print();
+}
+$("calib").addEventListener("click", async () => { await ensureFonts(); printCanvases([calibSheet()]); });
 const safe = (s) => String(s || "").replace(/[\\/:*?"<>|]/g, "").trim();
 function fallback(msg, cv) {
   if (!cv) { status(msg.split(".")[0] + "."); return; }
@@ -749,17 +829,12 @@ $("savePdf").addEventListener("click", async () => {
   status(`PDF 만드는 중… (${ps.length}장)`);
   await new Promise((r) => setTimeout(r, 30));
   const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
-  ps.forEach((d, i) => { if (i) doc.addPage(); doc.addImage(renderFull(d).toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, 297); });
+  ps.forEach((d, i) => { if (i) doc.addPage(); doc.addImage(renderFull(d).toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297); });
   save(ps.length > 1 ? `통지표_${ps.length}명.pdf` : `통지표_${safe(ps[0].name) || "이름"}.pdf`, doc.output("blob"), renderFull(ps[page]));
 });
 $("print").addEventListener("click", async () => {
   await ensureFonts();
-  const area = $("printArea"); area.textContent = "";
-  for (const d of pages()) {
-    const img = new Image(); img.alt = ""; img.src = renderFull(d).toDataURL("image/png");
-    await img.decode().catch(() => {}); area.appendChild(img);
-  }
-  window.print();
+  printCanvases(pages().map(renderFull));
 });
 
 fill(); schedule();
